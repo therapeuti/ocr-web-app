@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCR 텍스트 추출기</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📄 OCR 텍스트 추출기</h1>
+            <p>이미지를 붙여넣거나 선택하여 텍스트를 추출하세요</p>
+        </div>
+
+        <div class="content">
+            <div class="upload-area" id="uploadArea">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <p>여기에 이미지를 붙여넣거나 클릭하여 선택</p>
+                <input type="file" id="fileInput" accept="image/*" style="display: none;">
+            </div>
+
+            <div class="preview-section" id="previewSection" style="display: none;">
+                <h2>미리보기</h2>
+                <img id="previewImage" alt="Preview" class="preview-image">
+                <button id="clearBtn" class="btn btn-secondary">다시 선택</button>
+            </div>
+
+            <div class="result-section" id="resultSection" style="display: none;">
+                <h2>추출된 텍스트</h2>
+                <div class="progress" id="progress" style="display: none;">
+                    <div class="progress-bar" id="progressBar"></div>
+                    <p id="progressText">처리 중... 0%</p>
+                </div>
+                <textarea id="resultText" class="result-textarea" readonly></textarea>
+                <div class="button-group">
+                    <button id="copyBtn" class="btn btn-primary">복사</button>
+                    <button id="downloadBtn" class="btn btn-primary">다운로드</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
