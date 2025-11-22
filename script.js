@@ -77,6 +77,46 @@ function handleImageSelect(file) {
     reader.readAsDataURL(file);
 }
 
+async function optimizeImage(imageData) {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+
+            // 이미지 크기 최적화 (최대 1500px)
+            if (width > 1500 || height > 1500) {
+                const ratio = Math.min(1500 / width, 1500 / height);
+                width *= ratio;
+                height *= ratio;
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            // 대비 향상으로 OCR 정확도 개선
+            const imageData = ctx.getImageData(0, 0, width, height);
+            const data = imageData.data;
+
+            for (let i = 0; i < data.length; i += 4) {
+                const avg = (data[i] + data[i + 1] + data[i + 2]) / 3;
+                const contrast = 1.2;
+                data[i] = Math.min(255, avg * contrast);
+                data[i + 1] = Math.min(255, avg * contrast);
+                data[i + 2] = Math.min(255, avg * contrast);
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+            resolve(canvas.toDataURL('image/jpeg', 0.9));
+        };
+        img.src = imageData;
+    });
+}
+
 async function performOCR(imageData) {
     resultSection.style.display = 'block';
     progress.style.display = 'block';
@@ -85,8 +125,12 @@ async function performOCR(imageData) {
     resultText.disabled = true;
 
     try {
+        // 이미지 최적화
+        progressText.textContent = '이미지 최적화 중...';
+        const optimizedImage = await optimizeImage(imageData);
+
         const { data: { text } } = await Tesseract.recognize(
-            imageData,
+            optimizedImage,
             'kor+eng',
             {
                 logger: (m) => {
